@@ -3,7 +3,7 @@ workflows:
   rabota-android:
     name: RABOTA Android
     max_build_duration: 120
-    instance_type: linux
+    instance_type: mac_mini_m2
 
     scripts:
       - name: Build APK
