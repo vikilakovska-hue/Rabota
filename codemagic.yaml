@@ -1,4 +1,3 @@
-
 workflows:
   rabota-android:
     name: RABOTA Android
@@ -9,9 +8,9 @@ workflows:
       - name: Build APK
         script: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-          curl -L https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
-          /tmp/gradle-8.7/bin/gradle wrapper --gradle-version 8.7
+          /tmp/gradle-8.9/bin/gradle wrapper --gradle-version 8.9
           chmod +x gradlew
           ./gradlew assembleDebug
 
