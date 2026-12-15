@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15243a">
+<title>RABOTA – тест прототип v5</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f2f5f9}
+*{box-sizing:border-box}body{margin:0;max-width:560px;margin-inline:auto;background:#f2f5f9;min-height:100vh}
+header{background:#15243a;color:white;padding:18px 18px 16px;position:sticky;top:0;z-index:2}
+header .small{font-size:12px;opacity:.8;letter-spacing:1.4px}h1{font-size:25px;margin:4px 0 0}
+main{padding:15px 14px 90px}.notice{font-size:12px;color:#536176;background:#e7edf5;padding:10px 12px;border-radius:10px;margin-bottom:14px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+nav button,.action{border:0;border-radius:13px;padding:15px 12px;background:#fff;color:#172033;font-size:15px;font-weight:700;text-align:left;box-shadow:0 2px 8px #15243a12}
+nav button.active{background:#203d63;color:white}
+nav button span{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:5px}
+.panel{background:white;border-radius:15px;padding:16px;box-shadow:0 2px 10px #15243a0c}
+h2{font-size:19px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,select{width:100%;padding:13px 12px;border:1px solid #cbd4df;border-radius:10px;background:white;font-size:16px;color:#172033}
+.primary{width:100%;border:0;border-radius:11px;padding:14px;background:#203d63;color:white;font-weight:700;font-size:16px;margin-top:16px}
+.secondary{border:1px solid #cbd4df;background:white;border-radius:10px;padding:10px 12px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.item{padding:11px 0;border-bottom:1px solid #e8edf2;font-size:14px}.item:last-child{border:0}
+.muted{color:#64748b;font-size:12px}.empty{color:#64748b;text-align:center;padding:22px 5px}
+.metric{font-size:23px;font-weight:700;margin:4px 0}
+.hidden{display:none!important}
+footer{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;background:#fff;border-top:1px solid #e2e8f0;padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+footer button{border:0;background:transparent;color:#34445c;font-size:12px;padding:5px}
+footer button b{display:block;font-size:19px;margin-bottom:2px}
+.ok{color:#137547}.err{color:#b42318}
+</style>
+</head>
+<body>
+<header><div class="small">ОФЛАЈН ТЕСТ ПРОТОТИП v5</div><h1>RABOTA</h1></header>
+<main>
+<div class="notice">Податоците се чуваат во SQLite база во телефонот. Апликацијата работи без интернет.</div>
+<nav>
+<button class="active" data-page="entry">＋ Внесување прием<span>Нов запис</span></button>
+<button data-page="export">− Извоз<span>Проверка и одземање</span></button>
+<button data-page="records">▤ Записи<span>Преглед</span></button>
+<button data-page="schedule">⇄ Распоред<span>Промена на оддел</span></button>
+<button data-page="report">▥ Извештај<span>Дотур и одлив по оддел и секач</span></button>
+</nav>
+
+<section id="entry" class="panel page">
+<h2>Внесување прием</h2>
+<label for="month">Месец</label><select id="month"><option value="5">Мај</option><option value="6">Јуни</option><option value="7">Јули</option><option value="8">Август</option><option value="9">Септември</option><option value="10">Октомври</option><option value="11">Ноември</option><option value="12">Декември</option></select>
+<label for="dept">Оддел</label><select id="dept"><option>95B</option><option>96B</option><option>97A</option></select>
+<label for="cutter">Секач</label><select id="cutter"><option value="1">Дамјан Поповски</option><option value="2">Андреј Стојановски</option><option value="3">Петар Поповски</option><option value="4">Маријан Христовски</option></select>
+<label for="amount">Износ / прием</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Внеси износ">
+<button class="primary" id="save">Зачувај прием</button>
+<div id="entrymsg" class="muted" role="status" style="margin-top:10px"></div>
+</section>
+
+<section id="export" class="panel page hidden">
+<h2>Извоз</h2>
+<label for="expmonth">Месец на одлив</label><select id="expmonth"><option value="5">Мај</option><option value="6">Јуни</option><option value="7">Јули</option><option value="8">Август</option><option value="9">Септември</option><option value="10">Октомври</option><option value="11">Ноември</option><option value="12">Декември</option></select>
+<label for="expdept">Оддел</label><select id="expdept"><option>95B</option><option>96B</option><option>97A</option></select>
+<label for="expcutter">Секач што го направил одливот</label><select id="expcutter"></select>
+<div class="item" style="margin-top:10px">Расположлива состојба <div class="metric" id="balance">0.00</div></div>
+<label for="expamount">Износ за извоз</label><input id="expamount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Внеси износ">
+<button class="primary" id="doexport">Потврди извоз</button>
+<div id="exportmsg" role="status" style="margin-top:10px;font-size:13px"></div>
+<h2 style="margin-top:22px">Почетни состојби за тест</h2>
+<p class="muted">Почетните вредности се само за тестирање. Во целосната верзија ќе се преземат од постојната база.</p>
+<label for="openingdept">Оддел</label><select id="openingdept"><option>95B</option><option>96B</option><option>97A</option></select>
+<label for="openingamount">Почетна состојба</label><input id="openingamount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="На пример 1000">
+<button class="secondary" id="setopening" style="width:100%;margin-top:12px">Постави почетна состојба</button>
+</section>
+
+<section id="records" class="panel page hidden"><h2>Записи</h2><div id="recordlist"></div></section>
+
+<section id="schedule" class="panel page hidden">
+<h2>Измена на распоред</h2><p class="muted">Промената важи само за наредните внесувања. Старите записи не се менуваат.</p>
+<label for="schcutter">Секач</label><select id="schcutter"></select>
+<label for="schdept">Нов оддел</label><select id="schdept"><option>95B</option><option>96B</option><option>97A</option></select>
+<button class="primary" id="saveschedule">Зачувај нов распоред</button><div id="schedulelist" style="margin-top:14px"></div>
+</section>
+
+<section id="report" class="panel page hidden">
+<h2>Извештај по оддели и секачи</h2><label for="filtermonth">Месец</label><select id="filtermonth"><option value="all">Сите месеци</option><option value="5">Мај</option><option value="6">Јуни</option><option value="7">Јули</option><option value="8">Август</option><option value="9">Септември</option><option value="10">Октомври</option><option value="11">Ноември</option><option value="12">Декември</option></select>
+<div id="reportlist"></div><button class="secondary" id="exportcsv" style="width:100%;margin-top:14px">Извоз на записи во CSV</button>
+</section>
+</main>
+<footer>
+<button data-page="entry"><b>＋</b>Внес</button><button data-page="export"><b>−</b>Извоз</button><button data-page="records"><b>▤</b>Записи</button><button data-page="schedule"><b>⇄</b>Распоред</button><button data-page="report"><b>▥</b>Извештај</button>
+</footer>
+<script>
+const months={5:"Мај",6:"Јуни",7:"Јули",8:"Август",9:"Септември",10:"Октомври",11:"Ноември",12:"Декември"};
+const cutters={1:"Дамјан Поповски",2:"Андреј Стојановски",3:"Петар Поповски",4:"Маријан Христовски"};
+const depts=["95B","96B","97A"];
+let records=JSON.parse(RabotaDB.getItem("rabota_records")||"[]");
+let schedule=JSON.parse(RabotaDB.getItem("rabota_schedule")||'{"1":"95B","2":"96B","3":"97A","4":"97A"}');
+let balances=JSON.parse(RabotaDB.getItem("rabota_balances")||'{"95B":0,"96B":0,"97A":0}');
+function persist(){RabotaDB.setItem("rabota_records",JSON.stringify(records));RabotaDB.setItem("rabota_schedule",JSON.stringify(schedule));RabotaDB.setItem("rabota_balances",JSON.stringify(balances))}
+function page(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==p));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="records")renderRecords();if(p==="schedule")renderSchedule();if(p==="report")renderReport();if(p==="export")renderBalance()}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
+function renderBalance(){document.getElementById("balance").textContent=(Number(balances[document.getElementById("expdept").value])||0).toFixed(2)}
+function cutterOptions(){document.getElementById("schcutter").innerHTML=Object.entries(cutters).map(([id,n])=>`<option value="${id}">${n}</option>`).join("")}
+function updateEntryCutters(){const dept=document.getElementById("dept").value;const select=document.getElementById("cutter");const available=Object.entries(cutters).filter(([id])=>schedule[id]===dept);select.innerHTML=available.length?available.map(([id,name])=>`<option value="${id}">${name}</option>`).join(""):'<option value="">Нема доделен секач за овој оддел</option>'}
+function updateExportCutters(){const dept=document.getElementById("expdept").value;const select=document.getElementById("expcutter");const available=Object.entries(cutters).filter(([id])=>schedule[id]===dept);select.innerHTML=available.length?available.map(([id,name])=>`<option value="${id}">${name}</option>`).join(""):'<option value="">Нема доделен секач за овој оддел</option>'}
+function renderRecords(){let el=document.getElementById("recordlist");if(!records.length){el.innerHTML='<div class="empty">Сè уште нема внесени записи.</div>';return}el.innerHTML=[...records].reverse().map(r=>`<div class="item"><b>${Number(r.amount).toFixed(2)}</b> · ${r.dept} · ${r.type==="export"?"Извоз":"Прием"}<br>${months[r.month]||"—"} · ${cutters[r.cutter]||"—"}</div>`).join("")}
+function renderSchedule(){cutterOptions();document.getElementById("schedulelist").innerHTML=Object.entries(cutters).map(([id,n])=>`<div class="item">${n}<span style="float:right"><b>${schedule[id]||"—"}</b></span></div>`).join("")}
+function renderReport(){let m=document.getElementById("filtermonth").value;let arr=records.filter(r=>m==="all"||String(r.month)===m);let sums={};arr.forEach(r=>{let k=`${r.dept}|${cutters[r.cutter]||"Непознат секач"}`;if(!sums[k])sums[k]={intake:0,export:0};if(r.type==="export")sums[k].export+=Number(r.amount)||0;else sums[k].intake+=Number(r.amount)||0});let totalIn=arr.filter(r=>r.type!=="export").reduce((a,r)=>a+(Number(r.amount)||0),0);let totalOut=arr.filter(r=>r.type==="export").reduce((a,r)=>a+(Number(r.amount)||0),0);let rows=Object.entries(sums).sort((a,b)=>a[0].localeCompare(b[0],"mk")).map(([k,v])=>{let p=k.split("|");return `<tr><td>${p[0]}</td><td>${p[1]}</td><td class="num">${v.intake.toFixed(2)}</td><td class="num">${v.export.toFixed(2)}</td><td class="num">${(v.intake-v.export).toFixed(2)}</td></tr>`}).join("");let monthTitle=m==="all"?"Сите месеци":months[m];document.getElementById("reportlist").innerHTML=`<div style="margin:15px 0"><div class="muted">Извештај за: ${monthTitle}</div><div class="row" style="margin-top:12px;gap:8px"><div><div class="muted">Вкупен дотур</div><div class="metric">${totalIn.toFixed(2)}</div></div><div><div class="muted">Вкупен одлив</div><div class="metric">${totalOut.toFixed(2)}</div></div></div><div class="muted">Разлика: <b>${(totalIn-totalOut).toFixed(2)}</b></div></div>`+(rows?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:480px"><thead><tr style="text-align:left;background:#edf2f7"><th style="padding:9px 5px">Оддел</th><th style="padding:9px 5px">Секач</th><th style="padding:9px 5px;text-align:right">Дотур</th><th style="padding:9px 5px;text-align:right">Одлив</th><th style="padding:9px 5px;text-align:right">Разлика</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="border-top:2px solid #cbd5e1;font-weight:bold"><td colspan="2" style="padding:10px 5px">Вкупно</td><td style="padding:10px 5px;text-align:right">${totalIn.toFixed(2)}</td><td style="padding:10px 5px;text-align:right">${totalOut.toFixed(2)}</td><td style="padding:10px 5px;text-align:right">${(totalIn-totalOut).toFixed(2)}</td></tr></tfoot></table></div>`:'<div class="empty">Нема податоци за избраниот период.</div>')}
+document.getElementById("dept").onchange=updateEntryCutters;
+document.getElementById("save").onclick=()=>{let amount=Number(document.getElementById("amount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("entrymsg").textContent="Внеси износ поголем од нула.";return}let cutter=document.getElementById("cutter").value;let dept=document.getElementById("dept").value;if(!cutter||schedule[cutter]!==dept){document.getElementById("entrymsg").textContent="Избери секач доделен на избраниот оддел.";return}let month=Number(document.getElementById("month").value);records.push({type:"intake",month,dept,cutter,amount});balances[dept]=(Number(balances[dept])||0)+amount;persist();document.getElementById("amount").value="";document.getElementById("entrymsg").textContent=`Приемот е зачуван. Состојба за ${dept}: ${balances[dept].toFixed(2)}`};
+document.getElementById("expdept").onchange=()=>{renderBalance();updateExportCutters()};
+document.getElementById("doexport").onclick=()=>{let dept=document.getElementById("expdept").value;let cutter=document.getElementById("expcutter").value;let amount=Number(document.getElementById("expamount").value);let msg=document.getElementById("exportmsg");let available=Number(balances[dept])||0;if(!cutter||schedule[cutter]!==dept){msg.className="err";msg.textContent="Грешка: избери секач доделен на избраниот оддел.";return}if(!Number.isFinite(amount)||amount<=0){msg.className="err";msg.textContent="Грешка: внеси износ поголем од нула.";return}if(amount>available){msg.className="err";msg.textContent=`Грешка: нема доволно средства. Расположливо: ${available.toFixed(2)}.`;return}balances[dept]=available-amount;records.push({type:"export",month:Number(document.getElementById("expmonth").value),dept,cutter,amount});persist();document.getElementById("expamount").value="";renderBalance();msg.className="ok";msg.textContent=`Извозот е успешен. Нова состојба за ${dept}: ${balances[dept].toFixed(2)}.`};
+document.getElementById("setopening").onclick=()=>{let dept=document.getElementById("openingdept").value;let amount=Number(document.getElementById("openingamount").value);if(!Number.isFinite(amount)||amount<0){alert("Внеси валидна почетна состојба.");return}balances[dept]=amount;persist();document.getElementById("openingamount").value="";renderBalance();alert(`Поставена е почетна состојба за ${dept}: ${amount.toFixed(2)}`)};
+document.getElementById("saveschedule").onclick=()=>{let id=document.getElementById("schcutter").value;schedule[id]=document.getElementById("schdept").value;persist();renderSchedule();updateEntryCutters();updateExportCutters()};
+document.getElementById("filtermonth").onchange=renderReport;
+document.getElementById("exportcsv").onclick=()=>{let rows=[["tip","mesec","oddel","sekac","priem_ili_izvoz"],...records.map(r=>[r.type,months[r.month]||"",r.dept,cutters[r.cutter]||"",r.amount])];let csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="RABOTA_izvoz.csv";a.click();URL.revokeObjectURL(a.href)};
+renderSchedule();renderBalance();updateEntryCutters();updateExportCutters();
+</script>
+</body></html>
